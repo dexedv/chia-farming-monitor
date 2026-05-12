@@ -1,0 +1,233 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    { "title": "🏠 Storj Master", "type": "link", "url": "/d/storj-multi-node", "icon": "external link", "tags": [] },
+    { "title": "🌐 All-in-One", "type": "link", "url": "/d/depin-allinone", "icon": "external link", "tags": [] },
+    { "title": "Chia Explorer", "type": "link", "url": "https://www.chiaexplorer.com", "icon": "external link", "targetBlank": true, "tags": [] }
+  ],
+  "tags": ["chia", "farming"],
+  "title": "Chia Farming Monitor",
+  "uid": "chia-monitor",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-24h", "to": "now" },
+  "timepicker": { "refresh_intervals": ["10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"], "time_options": ["15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"] },
+  "timezone": "browser",
+  "style": "dark",
+  "templating": { "list": [] },
+  "panels": [
+    { "type": "stat", "title": "", "id": 999, "gridPos": { "h": 2, "w": 24, "x": 0, "y": 0 },
+      "description": "Gesamtstatus des Chia-Stacks. Alle 4 Subsysteme (full_node + wallet + harvester + farmer) sollen UP sein.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_up + chia_wallet_up + chia_harvester_up + chia_farmer_up", "refId": "A", "instant": true }],
+      "fieldConfig": { "defaults": {
+        "color": { "mode": "thresholds" },
+        "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 2 }, { "color": "#00d4aa", "value": 4 }] },
+        "mappings": [{ "type": "value", "options": {
+          "0": { "text": "🔴 Chia OFFLINE", "color": "red" },
+          "1": { "text": "🔴 nur 1/4 Subsystem", "color": "red" },
+          "2": { "text": "🟡 2/4 Subsysteme", "color": "yellow" },
+          "3": { "text": "🟡 3/4 Subsysteme", "color": "yellow" },
+          "4": { "text": "🟢 Chia läuft komplett (4/4)", "color": "#00d4aa" }
+        } }],
+        "unit": "none"
+      } },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+
+    { "type": "row", "title": "🌾 Farming-Status", "id": 1000, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 2 }, "collapsed": false, "panels": [] },
+
+    { "type": "stat", "title": "Plots", "id": 1, "gridPos": { "h": 4, "w": 4, "x": 0, "y": 3 },
+      "description": "Anzahl deiner Plots. Mehr Plots = höhere Chance auf Block-Wins. ~9 k32-Plots pro TB.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_harvester_plot_count", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 1 }, { "color": "#00d4aa", "value": 20 }] }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Plot-Speicher", "id": 2, "gridPos": { "h": 4, "w": 4, "x": 4, "y": 3 },
+      "description": "Gesamtgröße deiner Plots auf Disk.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_harvester_plot_size_bytes", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#5b8cff" }, "unit": "bytes", "decimals": 2 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Pools verbunden", "id": 3, "gridPos": { "h": 4, "w": 4, "x": 8, "y": 3 },
+      "description": "Anzahl Pools die dein Farmer beigetreten ist. Pool-Farming = stetige Earnings statt Solo-Lotterie.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_farmer_pool_count", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "#00d4aa", "value": 1 }] }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center" }
+    },
+    { "type": "stat", "title": "Pool-Punkte", "id": 4, "gridPos": { "h": 4, "w": 4, "x": 12, "y": 3 },
+      "description": "Sammelpunkte des Pools — Auszahlungs-Basis.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_farmer_pool_points", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#f7c948" }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Eligible Plots Ø", "id": 5, "gridPos": { "h": 4, "w": 4, "x": 16, "y": 3 },
+      "description": "Durchschnittliche Anzahl Plots, die pro signage point in Frage kommen (letzte 20). Steigt mit deiner Plot-Anzahl.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_farmer_eligible_plots_avg", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#00d4aa" }, "unit": "none", "decimals": 2 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Win-Chance/Tag", "id": 6, "gridPos": { "h": 4, "w": 4, "x": 20, "y": 3 },
+      "description": "Theoretische Wahrscheinlichkeit einen Block pro Tag zu gewinnen, basierend auf deinem Anteil am Netspace. Solo-Farming. Multipliziert mit 2 XCH (Block-Reward) für Earnings/Tag.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "100 * 4608 * (chia_harvester_plot_size_bytes / chia_full_node_netspace_bytes)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#a259ff" }, "unit": "percent", "decimals": 4 } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+
+    { "type": "row", "title": "💰 Wallet & XCH-Preis", "id": 1001, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 7 }, "collapsed": false, "panels": [] },
+
+    { "type": "stat", "title": "Wallet XCH", "id": 10, "gridPos": { "h": 5, "w": 6, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_wallet_balance_xch", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#00d4aa" }, "unit": "none", "decimals": 6 } },
+      "options": { "colorMode": "background", "graphMode": "area", "textMode": "value" }
+    },
+    { "type": "stat", "title": "Wallet Wert", "id": 11, "gridPos": { "h": 5, "w": 6, "x": 6, "y": 8 },
+      "description": "Wallet-Balance konvertiert zu USD/EUR via aktuellem XCH-Preis.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [
+        { "expr": "chia_wallet_balance_xch * scalar(xch_token_price_usd)", "refId": "A", "legendFormat": "USD" },
+        { "expr": "chia_wallet_balance_xch * scalar(xch_token_price_eur)", "refId": "B", "legendFormat": "EUR" }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#f7c948" }, "unit": "currencyUSD", "decimals": 4 },
+        "overrides": [{ "matcher": { "id": "byFrameRefID", "options": "B" }, "properties": [{ "id": "unit", "value": "currencyEUR" }] }] },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value_and_name", "orientation": "horizontal", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    { "type": "stat", "title": "XCH-Preis", "id": 12, "gridPos": { "h": 5, "w": 6, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [
+        { "expr": "xch_token_price_usd", "refId": "A", "legendFormat": "USD" },
+        { "expr": "xch_token_price_eur", "refId": "B", "legendFormat": "EUR" },
+        { "expr": "xch_token_price_24h_change_percent{currency=\"usd\"}", "refId": "C", "legendFormat": "24h" }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#f7c948" }, "unit": "currencyUSD", "decimals": 4 },
+        "overrides": [
+          { "matcher": { "id": "byFrameRefID", "options": "B" }, "properties": [{ "id": "unit", "value": "currencyEUR" }] },
+          { "matcher": { "id": "byFrameRefID", "options": "C" }, "properties": [{ "id": "unit", "value": "percent" }, { "id": "decimals", "value": 2 }, { "id": "color", "value": { "mode": "thresholds" } }, { "id": "thresholds", "value": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "#00d4aa", "value": 0 }] } }] }
+        ] },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value_and_name", "orientation": "horizontal", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    { "type": "stat", "title": "Pending Balance", "id": 13, "gridPos": { "h": 5, "w": 6, "x": 18, "y": 8 },
+      "description": "Unbestätigte Earnings (z.B. von gerade gefarmten Blocks, noch nicht final).",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_wallet_pending_balance_mojos / 1e12", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#ffb84d" }, "unit": "none", "decimals": 6 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+
+    { "type": "row", "title": "🔄 Blockchain-Sync & Netzwerk", "id": 1002, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 13 }, "collapsed": false, "panels": [] },
+
+    { "type": "gauge", "title": "Sync-Fortschritt", "id": 20, "gridPos": { "h": 6, "w": 8, "x": 0, "y": 14 },
+      "description": "Wie weit ist dein full_node mit dem Netzwerk synchronisiert. Initialer Sync dauert 4-12h.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "100 * chia_full_node_progress_height / chia_full_node_tip_height", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 50 }, { "color": "#00d4aa", "value": 99 }] }, "unit": "percent", "min": 0, "max": 100, "decimals": 2 } },
+      "options": { "showThresholdMarkers": true, "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    { "type": "stat", "title": "Block-Höhe (lokal)", "id": 21, "gridPos": { "h": 3, "w": 4, "x": 8, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_peak_height", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#5b8cff" }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Block-Höhe (Netz)", "id": 22, "gridPos": { "h": 3, "w": 4, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_tip_height", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "text" }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    { "type": "stat", "title": "Peers", "id": 23, "gridPos": { "h": 3, "w": 4, "x": 16, "y": 14 },
+      "description": "Verbundene Chia-Netzwerk-Peers. Mindestens 8 für gesunden Knoten.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_peer_count", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 5 }, { "color": "#00d4aa", "value": 10 }] }, "unit": "none" } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Netspace", "id": 24, "gridPos": { "h": 3, "w": 4, "x": 20, "y": 14 },
+      "description": "Geschätzte Gesamtgröße aller Plots im Chia-Netzwerk. Dein Anteil = deine Win-Chance.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_netspace_bytes", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "#a259ff" }, "unit": "bytes", "decimals": 2 } },
+      "options": { "colorMode": "value", "graphMode": "area" }
+    },
+    { "type": "stat", "title": "Difficulty", "id": 25, "gridPos": { "h": 3, "w": 8, "x": 8, "y": 17 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_difficulty", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "text" }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    { "type": "stat", "title": "Mempool", "id": 26, "gridPos": { "h": 3, "w": 4, "x": 16, "y": 17 },
+      "description": "Anzahl pending Transaktionen.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_full_node_mempool_size", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "text" }, "unit": "none", "decimals": 0 } },
+      "options": { "colorMode": "value", "graphMode": "none" }
+    },
+    { "type": "stat", "title": "Wallet sync", "id": 27, "gridPos": { "h": 3, "w": 4, "x": 20, "y": 17 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_wallet_synced", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "#00d4aa", "value": 1 }] }, "mappings": [{ "type": "value", "options": { "0": { "text": "syncing..." }, "1": { "text": "synced" } } }] } },
+      "options": { "colorMode": "background", "graphMode": "none", "textMode": "value", "justifyMode": "center" }
+    },
+
+    { "type": "row", "title": "📈 Verläufe", "id": 1003, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 20 }, "collapsed": false, "panels": [] },
+
+    { "type": "timeseries", "title": "Plots & Plot-Größe", "id": 30, "gridPos": { "h": 7, "w": 12, "x": 0, "y": 21 },
+      "description": "Wachstum deiner Plot-Anzahl + Gesamt-Plot-Größe über Zeit. Sollte während Plotting-Phase steigen.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [
+        { "expr": "chia_harvester_plot_count", "refId": "A", "legendFormat": "Plots" },
+        { "expr": "chia_harvester_plot_size_bytes", "refId": "B", "legendFormat": "Bytes" }
+      ],
+      "fieldConfig": { "defaults": { "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 20, "gradientMode": "opacity", "lineInterpolation": "stepAfter", "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Plots" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#5b8cff" } }, { "id": "unit", "value": "none" }] },
+          { "matcher": { "id": "byName", "options": "Bytes" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#00d4aa" } }, { "id": "unit", "value": "bytes" }, { "id": "custom.axisPlacement", "value": "right" }] }
+        ] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    { "type": "timeseries", "title": "Wallet-Wachstum (XCH)", "id": 31, "gridPos": { "h": 7, "w": 12, "x": 12, "y": 21 },
+      "description": "XCH-Balance über Zeit. Springt nach oben wenn dein Pool ausgezahlt oder du einen Block gewonnen hast.",
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [{ "expr": "chia_wallet_balance_xch", "refId": "A", "legendFormat": "XCH" }],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 6, "color": { "mode": "fixed", "fixedColor": "#00d4aa" }, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 25, "gradientMode": "opacity", "lineInterpolation": "stepAfter", "showPoints": "never" } } },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } }
+    },
+    { "type": "timeseries", "title": "Sync-Fortschritt", "id": 32, "gridPos": { "h": 7, "w": 12, "x": 0, "y": 28 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [
+        { "expr": "chia_full_node_progress_height", "refId": "A", "legendFormat": "Lokal" },
+        { "expr": "chia_full_node_tip_height", "refId": "B", "legendFormat": "Netz" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "none", "decimals": 0, "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "gradientMode": "opacity", "lineInterpolation": "smooth", "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "Lokal" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#5b8cff" } }] },
+          { "matcher": { "id": "byName", "options": "Netz" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } }] }
+        ] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"] }, "tooltip": { "mode": "multi" } }
+    },
+    { "type": "timeseries", "title": "XCH-Preis-Verlauf", "id": 33, "gridPos": { "h": 7, "w": 12, "x": 12, "y": 28 },
+      "datasource": { "type": "prometheus", "uid": "bfltclibp84xsf" },
+      "targets": [
+        { "expr": "xch_token_price_usd", "refId": "A", "legendFormat": "USD" },
+        { "expr": "xch_token_price_eur", "refId": "B", "legendFormat": "EUR" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 4, "color": { "mode": "palette-classic" }, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 20, "gradientMode": "opacity", "lineInterpolation": "smooth", "showPoints": "never" } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "USD" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#f7c948" } }] },
+          { "matcher": { "id": "byName", "options": "EUR" }, "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#00d4aa" } }, { "id": "unit", "value": "currencyEUR" }] }
+        ] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "min", "max", "mean"] }, "tooltip": { "mode": "multi" } }
+    }
+  ]
+}
